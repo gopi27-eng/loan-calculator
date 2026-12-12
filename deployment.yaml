@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: loan-calculator
+  name: loan-calculator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: loan-calculator
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: loan-calculator
+    spec:
+      containers:
+      - image: gopiborra227/loan-calculator:latest
+        name: loan-calculator
+        ports:
+        - containerPort: 8000
+        resources: {}
+status: {}
