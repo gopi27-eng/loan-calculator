@@ -1,0 +1,52 @@
+name: Loan Calculator CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download your repository code onto the GitHub runner
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Python 3.12
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4. Run a quick smoke test on calculator.py
+      - name: Test calculation logic
+        run: |
+          python -c "from calculator import calculate_loan; res = calculate_loan(500000, 8.5, 5, 'emi'); assert res['total_amount'] == 615496.06, res; print('Test passed:', res)"
+
+      # 5. Build Docker image to verify Dockerfile works
+      - name: Build Docker image
+        run: docker build -t loan-calculator:${{ github.sha }} .
+
+      # 6. Log in and push to Docker Hub (only on push to main)
+      - name: Login to Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag loan-calculator:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/loan-calculator:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/loan-calculator:latest
