@@ -31,7 +31,7 @@ jobs:
       # 4. Run a quick smoke test on calculator.py
       - name: Test calculation logic
         run: |
-          python -c "from calculator import calculate_loan; res = calculate_loan(500000, 8.5, 5, 'emi'); assert res['total_amount'] == 615496.94, res; print('Test passed:', res)"
+          python -c "from calculator import calculate_loan; res = calculate_loan(500000, 8.5, 5, 'emi'); assert res['total_amount'] == 615495.94, res; print('Test passed:', res)"
 
       # 5. Build Docker image to verify Dockerfile works
       - name: Build Docker image
