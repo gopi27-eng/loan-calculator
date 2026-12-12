@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: loan-calculator
-          image: gopiborra227/loan-calculator:1fab37f
+          image: gopiborra227/loan-calculator:01bf9b4
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
